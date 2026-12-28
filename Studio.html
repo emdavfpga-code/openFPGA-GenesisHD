@@ -1,0 +1,333 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EmDav • Genesis HD Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#13171e;color:#f3f6fa;font:15px/1.55 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:34px 22px}header,nav,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-1.6px}h2{font-size:20px}small,b,label{font-weight:650}small{letter-spacing:2px;color:#81dfc1}label{display:block;font-size:14px}p,summary{color:#bbc6d7}section,details{background:#1c232e;border:1px solid #344053;border-radius:15px;padding:22px;margin-top:18px}button,input,select,::file-selector-button{font:inherit;color:inherit;border-radius:7px;padding:9px 13px;border:1px solid #48556a;background:#253143;max-width:100%}button,summary,::file-selector-button{cursor:pointer}button:hover,button.active,button.primary{color:#13221f;background:#8ce5bf;border-color:#8ce5bf}input[type=file]{display:block;margin:7px 0 12px;width:100%;padding:6px}::file-selector-button{background:#35465b;color:white;padding:6px 10px;margin-right:10px}input[type=number]{display:block;width:120px}select{display:block}output{position:sticky;bottom:6px;max-height:8em;overflow:auto;display:block;padding:14px;background:#10151c;border-left:3px solid #8ce5bf;color:#8ce5bf;margin:18px 0;overflow-wrap:anywhere}canvas{display:block;width:100%;image-rendering:pixelated;background:repeating-conic-gradient(#313c49 0 25%,#26303d 0 50%) 0/24px 24px}figure{margin:20px 0;max-height:500px;overflow:auto}code{color:#ffd899}details p{margin-top:12px}nav{margin-top:24px}.bar{margin:12px 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f4bf65}#rominfo{font-size:13px;color:#88dbbd;overflow-wrap:anywhere}.num{color:#8ce5bf;margin-right:10px}
+</style>
+<main><header><div><small>EMDAV &nbsp; / &nbsp; GENESIS HD5</small><h1>Genesis HD Studio</h1></div><small>LOCAL PROCESSING &nbsp; • &nbsp; GHP2</small></header>
+<p>Remaster sprites, animate backgrounds and attach particles to poses. All work stays on this computer.</p>
+<section><h2><span class=num>01</span>Choose your game</h2><label>Original Genesis ROM · .md, .gen or .bin · up to 4 MiB<input id=rom type=file accept=".md,.gen,.bin"></label><div id=rominfo></div></section>
+<nav><button class=active id=play>Use a pack</button><button id=edit>Create a pack</button></nav>
+<section id=player><h2><span class=num>02</span>Load the artist’s pack</h2><label>HD pack · .ghp<input id=pack type=file accept=".ghp,.json"></label><button class=primary id=build>Build Pocket file</button> <button id=loadedit>Edit pack</button></section>
+<section id=artist hidden><h2><span class=num>02</span>Prepare a sprite sheet</h2><p>Use an emulator’s 64 KiB VDP VRAM dump for compressed games. The raw ROM option only works for uncompressed graphics. Each tile contains eight rows of four bytes.</p>
+<label>Optional raw tile data or VRAM dump<input id=vram type=file></label>
+<div class=bar><label>Tile source<select id=src><option value=rom>Game ROM</option><option value=dump>VRAM / raw tiles</option></select></label>
+<label>Byte offset<input id=offset type=number min=0 value=0></label><label>Tiles<input id=count type=number min=1 max=2048 value=256></label>
+<label>Bank<select id=bank><option>0</option><option>1</option><option>2</option><option>3</option><option value=all>All four</option></select></label>
+<label>Byte order<select id=order><option value=big>Big endian</option><option value=swap>Swap pairs</option></select></label>
+<button id=show>Render tiles</button></div>
+<figure><canvas id=sheet width=256 height=16></canvas></figure>
+<p>Export the 2× grayscale guide. Paint over it in a PNG editor, keeping its dimensions. Leave untouched pixels unchanged or transparent. The game supplies the silhouette. Paint all four subpixels for each pixel you replace.</p>
+<button id=savepng>Export guide PNG</button><label style="margin-top:15px">Edited PNG<input id=art type=file accept="image/png"></label>
+<div class=bar><button id=add>Add edits</button><button id=undo>Undo last sheet</button></div><p id=stats>0 sheets</p></section>
+<section id=effects hidden>
+<h2><span class=num>03</span>Animated backgrounds</h2>
+<p>Drag on the preview or enter a rectangle. The grid represents a 320 × 224 screen. Preview colors are illustrative. The hardware checks the visible plane and optional palette index each frame.</p>
+<div class=bar>
+<label>Effect<select id=effect><option value=water>Ripples</option><option value=rain>Rain</option><option value=fireflies>Fireflies</option><option value=pulse>Light pulse</option><option value=png>PNG sequence</option></select></label>
+<label>Plane<select id=plane><option value=0>Either plane</option><option value=1>A / window</option><option value=2>B only</option><option value=3>Backdrop</option></select></label>
+<label>Color index (−1 = any)<input type=number id=idx min=-1 max=63 value=-1></label>
+<label>Strength<input type=number id=amount min=1 max=12 value=5></label>
+<label>Refreshes per step<input type=number id=period min=1 max=255 value=4></label>
+</div>
+<div class=bar><label>X<input type=number id=x value=0></label><label>Y<input type=number id=y value=156></label><label>Width<input type=number id=w value=320></label><label>Height<input type=number id=h value=68></label></div>
+<label id=pngFiles hidden>1, 2, 4, 8 or 16 same-size PNGs in filename order. Width and height follow the files.<input id=sequence type=file accept="image/png" multiple></label>
+<div class=bar><button id=putLayer>Add layer</button><button id=pause>Pause preview</button></div>
+<canvas width=320 height=224 style="touch-action:none;cursor:crosshair;max-width:720px;border:1px solid #587084" id=preview></canvas>
+<div id=layers></div>
+<h2 style="margin-top:30px"><span class=num>04</span>Particle triggers</h2>
+<p>Click a visible pixel in the tile guide above to capture a sprite row, or enter eight hexadecimal palette indices. Select its bank and column. Choose a distinctive row to avoid unwanted triggers.</p>
+<div class=bar>
+<label>Particle<select id=kind><option value=0>Dust</option><option value=1>Sparks</option><option value=2>Embers</option><option value=3>Fragments</option></select></label>
+<label>Row<input id=row maxlength=8 style="display:block;width:132px" placeholder=12345678></label>
+<label>Column<input id=column type=number min=0 max=7 value=0></label>
+<label>Sprite bank<input id=triggerbank type=number min=0 max=3 value=0></label>
+<label>Lifetime<input id=life type=number min=1 max=16 value=12></label>
+<label>Brightness<input id=power type=number min=1 max=7 value=5></label>
+<label>Offset X<input id=dx type=number min=-127 max=127 value=0></label>
+<label>Offset Y<input id=dy type=number min=-127 max=127 value=0></label>
+<label><input id=repeat type=checkbox> Repeat while visible</label>
+<button id=putEmitter>Add trigger</button></div>
+<div id=emitters></div>
+<h2 style="margin-top:30px"><span class=num>05</span>Export</h2>
+<p>Effects can stand alone or accompany sprite edits. The last active layer at each pixel wins. Screen regions can recur in other scenes. Tap Select on Pocket to compare with Original.</p>
+<div class=bar><button id=savepack class=primary>Save artist pack</button><button id=test>Build Pocket file</button></div>
+</section>
+<output id=status aria-live=polite>Ready for a ROM. No installation or account required.</output>
+<details open><summary>Play on Analogue Pocket</summary><p>Install EmDav.GenesisHD5 once. Copy the built <code>.ghd</code> file to <code>Assets/genesis/common</code>. Start GenesisHD5, select the file and tap Select to compare the two views. Share only the <code>.ghp</code> artwork you have rights to distribute. The built file includes your game.</p></details>
+<details><summary>Matching rules and limits</summary><p>The renderer recognizes a row of eight palette indices, the palette bank and the pixel position. Identical rows share replacements across tiles. It automatically handles flips. The builder reduces artwork to 16 colors per bank. The first edit wins if two entries need the same slot. Missing matches keep original colors. Use the correct bank to avoid recoloring unrelated sprites. Effects use 16 screen-space steps and up to four sprite row triggers. Animation can also appear on other screens with the same plane and color index. Use a narrow region and index filter.</p></details></main>
+<script>
+// GHP1. Shared by the offline editor and the hardware test generator.
+function keyFor(row,x,bank){
+ const others=parseInt(row.slice(0,x)+row.slice(x+1),16)
+ const sig=bank*8192+(others>>>15)
+ const low=((others&32767)<<7)|(parseInt(row[x],16)<<3)|x
+ const slot=low^(sig<<7|sig>>>8)^((sig&255)<<14|sig>>>1)
+ return {sig,slot,others}
+}
+function check(ok,msg){if(!ok)throw Error(msg)}
+function expand(c){return [(c>>11)*255/31|0,(c>>5&63)*255/63|0,(c&31)*255/31|0]}
+function code(r,g,b){return (r>>3)<<11|(g>>2)<<5|(b>>3)}
+function distance(a,b){return (a[0]-b[0])**2+2*(a[1]-b[1])**2+(a[2]-b[2])**2}
+function optimize(freq){
+ const colors=[...freq.keys()],rgb=colors.map(expand)
+ if(!colors.length)return new Map()
+ let groups=[colors.map((_,i)=>i)]
+ while(groups.length<16){
+  let best=0,which=-1,axis
+  for(let [j,g] of groups.entries()){
+   if(g.length<2)continue
+   let weight=0,lo=[256,256,256],hi=[0,0,0]
+   for(let i of g){
+    weight+=freq.get(colors[i])
+    for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],rgb[i][a]);hi[a]=Math.max(hi[a],rgb[i][a])}
+   }
+   for(let a=0;a<3;a++){let score=weight*(hi[a]-lo[a])**2*(a===1?2:1);if(score>best){best=score;which=j;axis=a}}
+  }
+  if(which<0)break
+  let g=groups[which].sort((a,b)=>rgb[a][axis]-rgb[b][axis])
+  let w=g.reduce((s,i)=>s+freq.get(colors[i]),0)/2,n=0
+  while(w>0&&n<g.length-1)w-=freq.get(colors[g[n++]])
+  groups.push(g.splice(n))
+ }
+ const pal=groups.map(g=>{
+  let s=[0,0,0],n=0
+  for(let i of g){let k=freq.get(colors[i]);n+=k;for(let j=0;j<3;j++)s[j]+=k*rgb[i][j]}
+  return g.length===1?colors[g[0]]:code(...s.map(c=>Math.round(c/n)))
+ })
+ const lut=new Map(colors.map((v,i)=>{
+  let scores=pal.map(c=>distance(expand(c),rgb[i]));return [v,scores.indexOf(Math.min(...scores))]
+ }))
+ lut.pal=pal;return lut
+}
+function compilePack(rom,pack,hash){
+ check(['GHP1','GHP2'].includes(pack.format)&&pack.sha256===hash,'This pack needs a different ROM revision.')
+ check(rom.length>=512&&rom.length<=4194304&&rom.length%2===0,'Use a raw Genesis ROM up to 4 MiB.')
+ check(Array.isArray(pack.rows)&&pack.rows.length<=524288,'Invalid or oversized pack.')
+ const freq=Array.from({length:4},()=>new Map())
+ for(let entry of pack.rows){
+  check(Array.isArray(entry)&&entry.length===3,'Invalid row entry.')
+  let [b,row,data]=entry
+  check(Number.isInteger(b)&&b>=0&&b<4&&typeof row==='string'&&/^[0-9a-f]{8}$/.test(row)&&Array.isArray(data)&&data.length===8,'Invalid bank, row or mask.')
+  for(let x=0;x<8;x++){
+   let q=data[x];if(q===null)continue
+   check(row[x]!=='0'&&Array.isArray(q)&&q.length===4&&q.every(c=>Number.isInteger(c)&&c>=0&&c<65536),'Invalid subpixel.')
+   for(let c of q)freq[b].set(c,1+(freq[b].get(c)||0))
+  }
+ }
+ let tables=freq.map(optimize),bytes=new Uint8Array(33554432),v=new DataView(bytes.buffer)
+ bytes.fill(255,0,4194304);bytes.set(rom);bytes.set([71,72,80,49],4194304)
+ tables.forEach((t,b)=>t.pal?.forEach((c,i)=>v.setUint16(0x400100+32*b+2*i,c)))
+ let written=0,conflicts=0,repeats=0
+ for(let [b,row,data] of pack.rows)for(let x=0;x<8;x++){
+  let q=data[x];if(!q)continue
+  let {slot,sig}=keyFor(row,x,b),p=0x1000000+slot*4
+  let art=q.reduce((s,c,i)=>s|(tables[b].get(c)<<(4*i)),0)
+  if(v.getUint16(p+2)){
+   if(v.getUint16(p+2)!==(32768|sig)||v.getUint16(p)!==art)conflicts++
+   else repeats++
+   continue
+  }
+  v.setUint16(p,art);v.setUint16(p+2,32768|sig);written++
+ }
+ const fx=pack.format==='GHP2'?bakeFX(v,pack.fx):{};return {...fx,bytes,written,conflicts,repeats,colors:freq.map(f=>f.size)}
+}
+if(typeof module!=='undefined')module.exports={keyFor,compilePack,code,check}
+
+// FX layers use screen coordinates and sixteen steps, each held for period refreshes.
+function range(n,a,b){check(Number.isInteger(n)&&n>=a&&n<=b,'Expected an integer from '+a+' to '+b+'.');return n}
+function bakeFX(v,fx){
+ const {period,layers,emitters}=fx
+ check(Array.isArray(layers)&&layers.length<=12&&Array.isArray(emitters)&&emitters.length<=4,'Use up to 12 layers and 4 emitters.')
+ v.setUint8(0x400003,50);v.setUint16(0x400200,range(period,1,255))
+ let count=0,area=0
+ for(const l of layers){
+  const {x,y,w,h,plane,index,kind,amount,frames}=l
+  range(x,0,319);range(y,0,223);range(w,1,320-x);range(h,1,224-y);range(plane,0,3);range(index,-1,63);range(amount,1,12)
+  check(['rain','water','fireflies','pulse','png'].includes(kind),'Unknown background effect.')
+  area+=w*h*16;check(area<=14000000,'Reduce layer area.')
+  let images=[]
+  if(kind==='png'){
+   check(Array.isArray(frames)&&[1,2,4,8,16].includes(frames.length),'Use 1, 2, 4, 8 or 16 PNG frames.')
+   images=frames.map(f=>{check(typeof f==='string'&&f.length===w*h*4,'Bad frame length.');return atob(f)})
+  }
+  let flags=0x80000000|(plane<<29)|(index<0?0:0x10000000|(index<<22))
+  for(let t=0;t<16;t++){
+   let im=images[t%images.length]
+   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    let light=0,color=0
+    if(im){
+     let k=(j*w+i)*3;if(!im.charCodeAt(k))continue
+     color=0x200000|(im.charCodeAt(k+1)<<8)|im.charCodeAt(k+2)
+    }else{
+     let a=t*Math.PI/8
+     if(kind==='water')light=Math.round(amount*(Math.sin(i*.19+j*3+a)+Math.sin(j*5.1-i*.08+2*a))*.5)
+     if(kind==='rain'){let p=(i+((j+t*4)>>2)-t+128)%16,r=(j+((i+(j>>2))>>4)*11-t*4+128)%32;if(!p&&r<5)light=Math.ceil(amount*(5-r)/5)}
+     if(kind==='pulse')light=Math.round(amount*Math.sin(a))
+     if(kind==='fireflies'){let u=(i>>5)*17+(j>>5)*33,dx=(i&31)-16-10*Math.sin(a+u),dy=(j&31)-16-9*Math.cos(a*2+u*1.5);light=Math.round(amount*Math.max(0,1-(dx*dx+dy*dy)/7)*(.65+.35*Math.sin(u+a)))}
+     if(!light)continue
+    }
+    let p=0x800000+4*(t*131072+(j+y)*512+i+x),word=flags|color|((light&31)<<16)
+    v.setUint16(p,word&65535);v.setUint16(p+2,word>>>16);count++
+   }
+  }
+ }
+ emitters.forEach((e,i)=>{
+  let {row,x,bank,kind,life,power,dx,dy,repeat}=e
+  check(typeof row==='string'&&/^[0-9a-f]{8}$/.test(row)&&row[range(x,0,7)]!=='0','Choose a nontransparent sprite pixel.')
+  range(bank,0,3);range(kind,0,3);range(life,1,16);range(power,1,7);range(dx,-127,127);range(dy,-127,127)
+  let p=0x400208+i*8
+  v.setUint16(p,32768|(kind<<13)|(bank<<11)|(x<<8)|((life-1)<<4)|(repeat?8:0)|power)
+  v.setUint32(p+2,keyFor(row,x,bank).others*16+parseInt(row[x],16))
+  v.setUint16(p+6,((dx&255)<<8)|(dy&255))
+ })
+ return {framesWritten:count,triggers:emitters.length}
+}
+
+
+const el=id=>document.getElementById(id),msg=(s,error=false)=>{el('status').textContent=s;el('status').style.color=error?'#ffb790':'#8ce5bf'}
+const bind=(id,event,f)=>el(id).addEventListener(event,async()=>{try{await f()}catch(e){msg(e.message,true)}})
+const click=(id,f)=>bind(id,'click',f)
+let romBytes,hash,baseName,sheets=[],guide,rows,cv=el('sheet'),ctx=cv.getContext('2d',{willReadFrequently:true})
+function mode(edit){el('effects').hidden=!edit;if(edit)render();el('artist').hidden=!edit;el('player').hidden=edit;el('edit').classList.toggle('active',edit);el('play').classList.toggle('active',!edit)}
+click('edit',()=>mode(true));click('play',()=>mode(false))
+function need(){check(romBytes&&hash,'Choose the original game first.')}
+function download(data,name){
+ let a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=baseName+name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function stats(){el('stats').textContent=sheets.length+' sheets · '+sheets.reduce((n,s)=>n+s.length,0)+' edited rows'}
+function invalidate(){guide=null;el('art').value='';cv.height=16}
+bind('rom','change',async()=>{
+ hash=null;romBytes=null;el('rominfo').textContent='';invalidate();sheets=[];stats();resetFX()
+ let f=el('rom').files[0];check(f&&f.size>=512&&f.size<=4194304&&f.size%2===0,'Choose an uncompressed ROM up to 4 MiB.')
+ let b=new Uint8Array(await f.arrayBuffer());check(String.fromCharCode(...b.slice(256,260))==='SEGA','Expected SEGA at offset 256. Use a raw big-endian ROM.')
+ let id=await crypto.subtle.digest('SHA-256',b);if(el('rom').files[0]!==f)return
+ hash=Array.from(new Uint8Array(id),v=>v.toString(16).padStart(2,'0')).join('');romBytes=b;baseName=f.name.replace(/\.[^.]+$/,'')
+ el('rominfo').textContent=f.name+' · '+b.length+' bytes · SHA-256 '+hash.slice(0,16)+'…';msg('Game loaded. Choose a pack or create a new one.')
+})
+function build(pack){need();let result=compilePack(romBytes,pack,hash)
+ check(result.written||result.framesWritten||result.triggers,'This pack has no visible edits.')
+ let text=(result.triggers||0)+' emitters · '+(result.framesWritten||0)+' background writes · '+result.written+' sprite pixels · '+result.repeats+' repeats · '+result.conflicts+' conflicts · source colors by bank '+result.colors.join(', ')
+ if(result.conflicts&&!confirm(text+'. Keep the first entry for each conflict?'))return msg('Build canceled. '+text)
+ download(result.bytes,'-HD.ghd');msg('Pocket file built. '+text)
+}
+click('build',async()=>{let f=el('pack').files[0];check(f&&f.size<=67108864,'Select a .ghp pack up to 64 MiB.');build(JSON.parse(await f.text()))})
+for(let id of ['offset','count','order','src','vram'])bind(id,'change',()=>{invalidate();if(id==='vram')el('src').value='dump'})
+click('show',async()=>{
+ need();invalidate();let n=Number(el('count').value),o=Number(el('offset').value),data=romBytes
+ if(el('src').value==='dump'){let f=el('vram').files[0];check(f&&f.size<=16777216,'Choose raw tiles or a VRAM dump.');data=new Uint8Array(await f.arrayBuffer())}
+ check(Number.isInteger(n)&&n>0&&n<=2048&&Number.isInteger(o)&&o>=0&&o+n*32<=data.length,'The selected range exceeds the source or tile limit.')
+ cv.height=Math.ceil(n/16)*16;let im=ctx.createImageData(cv.width,cv.height);rows=[]
+ for(let i=0;i<n*8;i++){
+  let row='';for(let j=0;j<4;j++)row+=data[o+i*4+(j^(el('order').value==='swap'?1:0))].toString(16).padStart(2,'0')
+  let start=(Math.floor(i/128)*16+i%8*2)*256+((i>>3)%16)*16;rows.push([row,start])
+  for(let x=0;x<8;x++)if(row[x]!=='0')for(let k of [0,1,256,257]){
+   let c=parseInt(row[x],16)*16+15;im.data.set([c,c,c,255],4*(start+x*2+k))
+  }
+ }
+ guide=im;ctx.putImageData(im,0,0);msg(n+' tiles · '+cv.width+' × '+cv.height+' pixels. Export and edit this PNG.')
+})
+click('savepng',()=>{check(guide,'Render tiles first.');ctx.putImageData(guide,0,0);cv.toBlob(b=>download(b,'-tiles.png'))})
+bind('art','change',async()=>{check(guide,'Render tiles first.');let img=await createImageBitmap(el('art').files[0]);check(img.width===cv.width&&img.height===cv.height,'Use the guide dimensions.');ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0);img.close();msg('Preview loaded. Add edits to keep this sheet.')})
+click('add',()=>{
+ check(guide,'Render tiles first.');let d=ctx.getImageData(0,0,cv.width,cv.height).data,sheet=[],bank=el('bank').value
+ for(let [row,start] of rows){
+  let changes=Array(8).fill(null)
+  for(let x=0;x<8;x++)if(row[x]!=='0'){
+   let changed=false,q=[]
+   for(let k of [0,1,256,257]){
+    let p=4*(start+x*2+k);if(d[p+3]<128)break
+    if([0,1,2].some(j=>d[p+j]!==guide.data[p+j]))changed=true
+    q.push(code(d[p],d[p+1],d[p+2]))
+   }
+   if(changed&&q.length===4)changes[x]=q
+  }
+  if(changes.some(Boolean))for(let b of bank==='all'?[0,1,2,3]:[+bank])sheet.push([b,row,changes])
+ }
+ check(sheet.length,'No edited opaque pixels found. Import a painted PNG.');sheets.push(sheet);stats();msg('Added '+sheet.length+' edits. Add another sheet or save the pack.')
+})
+click('undo',()=>{sheets.pop();stats();msg('Updated the sheet list.')})
+function artPack(){need();check(sheets.length||layers.length||emitters.length,'Add an effect or a sheet first.');let p={format:'GHP2',sha256:hash,rows:sheets.flat(),fx:fx()};compilePack(romBytes,p,hash);return p}
+click('savepack',()=>{let text=JSON.stringify(artPack());check(text.length<=67108864,'Pack exceeds 64 MiB.');download(text,'.ghp');msg('Artist pack saved without the ROM.')})
+click('test',()=>build(artPack()))
+const val=id=>Number(el(id).value)
+let layers=[],emitters=[],paused=matchMedia('(prefers-reduced-motion: reduce)').matches,anim=0
+const pv=el('preview'),pc=pv.getContext('2d'),pixels=pc.createImageData(320,224)
+let cache=new DataView(new ArrayBuffer(16777216))
+const fx=()=>({period:val('period'),layers,emitters})
+function render(){
+ let buf=pixels.data
+ for(let y=0;y<224;y++)for(let x=0;x<320;x++){
+  let a=0x800000+4*(anim*131072+512*y+x),s=cache.getUint16(a+2),p=4*(320*y+x)
+  let l=((s&15)-(s&16))*8,v=(((x>>4)+(y>>4))%2)*7
+  let rgb=s&32?expand(cache.getUint16(a)):y>155?[30+v,84+v,110+v]:[53+v,94+v,122+v]
+  for(let j=0;j<3;j++)buf[p+j]=rgb[j]+l
+  buf[p+3]=255
+ }
+ pc.putImageData(pixels,0,0);pc.strokeStyle='#ffd88f';pc.strokeRect(val('x')+.5,val('y')+.5,val('w')-1,val('h')-1)
+}
+function syncFX(){
+ let next=new DataView(new ArrayBuffer(16777216));bakeFX(next,fx());cache=next
+ for(let [id,list] of [['layers',layers],['emitters',emitters]]){
+  let out=el(id);out.replaceChildren()
+  list.forEach((o,i)=>{
+   let line=document.createElement('div'),btn=document.createElement('button')
+   line.className='bar'
+   line.textContent=id==='layers'?o.kind+' · '+o.w+' × '+o.h+' at '+o.x+', '+o.y+' · plane '+['A/B','A','B','backdrop'][o.plane]+' · index '+o.index:['Dust','Sparks','Embers','Fragments'][o.kind]+' · bank '+o.bank+' · '+o.row+' / '+o.x+' · '+o.life+' frames'
+   btn.textContent='Remove';btn.onclick=()=>{list.splice(i,1);syncFX()};line.append(btn);out.append(line)
+  })
+ }
+ render()
+}
+function resetFX(){layers=[];emitters=[];el('period').value=4;syncFX()}
+let last=0
+function loop(t){if(!paused&&!el('effects').hidden&&t-last>=Math.max(1,val('period'))*1000/60){last=t;anim=(anim+1)%16;render()}requestAnimationFrame(loop)}
+el('pause').textContent=paused?'Play preview':'Pause preview'
+click('pause',()=>{paused=!paused;el('pause').textContent=paused?'Play preview':'Pause preview'})
+requestAnimationFrame(loop)
+function pt(e,canvas){let r=canvas.getBoundingClientRect();return ['x','y'].map((k,i)=>{let w=i?'height':'width';return Math.max(0,Math.min(canvas[w]-1,Math.floor((e[i?'clientY':'clientX']-r[k])*canvas[w]/r[w])))})}
+let start
+pv.onpointerdown=e=>{start=pt(e,pv);pv.setPointerCapture(e.pointerId)}
+pv.onpointerup=pv.onpointercancel=()=>start=null
+pv.onpointermove=e=>{if(!start)return;let end=pt(e,pv);for(let i=0;i<2;i++){el(i?'y':'x').value=Math.min(start[i],end[i]);el(i?'h':'w').value=Math.abs(end[i]-start[i])+1}render()}
+cv.onclick=e=>{
+ if(!guide)return
+ let [x,y]=pt(e,cv),row=rows[(Math.floor(y/16)*16+Math.floor(x/16))*8+((y>>1)&7)]?.[0],col=(x>>1)&7
+ if(!row||row[col]==='0')return msg('Pick a visible sprite pixel.',true)
+ el('row').value=row;el('column').value=col
+ if(el('bank').value!=='all')el('triggerbank').value=val('bank')
+ msg('Captured '+row+' at column '+col+'. Choose the particle type below.')
+}
+bind('effect','change',()=>el('pngFiles').hidden=el('effect').value!=='png')
+click('putLayer',async()=>{
+ let l={x:val('x'),y:val('y'),w:val('w'),h:val('h'),plane:val('plane'),index:val('idx'),amount:val('amount'),kind:el('effect').value}
+ if(l.kind==='png'){
+  l.frames=[]
+  let files=[...el('sequence').files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}))
+  check([1,2,4,8,16].includes(files.length),'Choose 1, 2, 4, 8 or 16 PNGs.')
+  for(let f of files){
+   check(f.type==='image/png'&&f.size<4194304,'Use PNG files below 4 MiB each.')
+   let im=await createImageBitmap(f)
+   if(!l.frames.length){l.w=im.width;l.h=im.height}
+   check(l.w<=320&&l.h<=224&&im.width===l.w&&im.height===l.h,'Frames must match and fit 320 × 224.')
+   let c=document.createElement('canvas');c.width=l.w;c.height=l.h
+   let ctx=c.getContext('2d');ctx.drawImage(im,0,0);im.close()
+   let d=ctx.getImageData(0,0,l.w,l.h).data,raw=''
+   for(let p=0;p<d.length;p+=4){let color=code(d[p],d[p+1],d[p+2]);raw+=String.fromCharCode(d[p+3]>=128?1:0,color>>8,color&255)}
+   l.frames.push(btoa(raw))
+  }
+  el('w').value=l.w;el('h').value=l.h
+ }
+ layers.push(l);try{syncFX()}catch(e){layers.pop();throw e}msg('Layer added. The outline marks your selection.')
+})
+click('putEmitter',()=>{
+ emitters.push({row:el('row').value.trim().toLowerCase(),bank:val('triggerbank'),x:val('column'),kind:val('kind'),power:val('power'),life:val('life'),dx:val('dx'),dy:val('dy'),repeat:el('repeat').checked})
+ try{syncFX()}catch(e){emitters.pop();throw e}msg('Trigger added. Test the pose on your Pocket.')
+})
+click('loadedit',async()=>{
+ need();let f=el('pack').files[0];check(f&&f.size<=67108864,'Choose a pack first.')
+ let p=JSON.parse(await f.text());compilePack(romBytes,p,hash)
+ let q=p.format==='GHP2'?p.fx:{period:4,layers:[],emitters:[]}
+ sheets=p.rows.length?[p.rows]:[];layers=q.layers;emitters=q.emitters;el('period').value=q.period
+ stats();mode(true);syncFX();msg('Pack is ready to edit.')
+})
+
+</script></html>
