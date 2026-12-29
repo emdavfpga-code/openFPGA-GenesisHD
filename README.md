@@ -1,10 +1,27 @@
-# Genesis HD for Analogue Pocket
+# GenesisHD62 · Universal HD core for Analogue Pocket
 
-**EmDav · GenesisHD62 · 0.6.2 experimental · 640 × 448**
+**Create and share HD packs for any Sega Genesis game.** Install the core once. Each game uses its own pack, so artists can redraw sprites, animate backgrounds and add particle effects without recompiling the FPGA. Tap **Select** during play to compare the original graphics with the HD version.
 
-[Compare and build the three Comix Zone samples](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html) · [FPGA source and package inputs](GenesisHD62-Source.zip) · [Releases](https://github.com/emdavfpga-code/openFPGA-GenesisHD/releases)
+[Download the core · v0.6.2](https://github.com/emdavfpga-code/openFPGA-GenesisHD/releases/download/v0.6.2/EmDav.GenesisHD62_0.6.2_2026-12-28.zip) · [Open HD Studio](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Studio.html) · [Artist guide](Guide.md) · [Project website](https://emdavfpga-code.github.io/openFPGA-GenesisHD/)
 
-Install the 0.6.2 core by merging Cores and Platforms from its release ZIP into the SD root. For a development installation, those two folders are also under package in the source ZIP. Keep a backup of existing files. Use your own unmodified, extracted 2 MiB USA ROM with the browser builder. No game ROM is included. The builder verifies the input and output locally.
+**Comix Zone is one example.** You can [compare three styles](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html) or start with a different game in HD Studio.
+
+## Play or create a pack
+
+1. Back up your microSD card. Extract the [release ZIP](https://github.com/emdavfpga-code/openFPGA-GenesisHD/releases/tag/v0.6.2) to the card root, merging the **Cores** and **Platforms** folders.
+2. Open [HD Studio](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Studio.html) and select your own unmodified Genesis ROM. Choose **Use a pack** for a matching `.ghp` file or **Create a pack** to make your own.
+3. Choose **Build Pocket file**. Copy the resulting `.ghd` to `Assets/genesis/common/` on the card.
+4. On Pocket, open **Genesis → EmDav.GenesisHD62**, select the file and tap **Select** to switch views at 640 × 448.
+
+The browser processes files locally. Share only authorized artwork in your `.ghp` pack. Keep built `.ghd` and `.cz3` files private because they contain the game. No ROMs are included.
+
+### Compatibility
+
+This experimental release supports game-specific artwork through a common pack format. HD Studio accepts standard linear ROMs up to 4 MiB. Each pack needs the matching ROM revision. Compatibility varies, especially with PAL titles and special cartridge hardware. Identical sprite rows can share replacements, and screen-relative effects may recur across stages.
+
+## Example project · Comix Zone
+
+These three packs demonstrate different art directions on the same core. For this example, open the [Comix Zone sample builder](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html) with a downloaded `.ghsample` and your own extracted 2 MiB Comix Zone (USA) ROM. The sample builder checks both input and output locally.
 
 | Sample | Art direction |
 |---|---|
@@ -14,7 +31,7 @@ Install the 0.6.2 core by merging Cores and Platforms from its release ZIP into 
 
 Place the resulting **.cz3** in **Assets/genesis/common/ComixScore62/** and open it with **EmDav.GenesisHD62**. Keep that file private because it contains the game. Tap **Select** to compare views. The sewer and score fixes apply to all three packs. Both modes suppress some old pipe and water overlays. The latest fixes have simulation coverage and still need hardware confirmation.
 
-## Pocket screenshots
+## Comix Zone · Pocket screenshots
 
 Captured December 27, 2026 before the sewer and score updates. The fight frames differ slightly in timing. Click any image for the full capture.
 
@@ -48,37 +65,12 @@ Captured December 27, 2026 before the sewer and score updates. The fight frames 
 
 | Sunlit Ruins | Deep Focus |
 |---|---|
-| [![Sunlit Ruins](LibertySunlitRuins.png)](LibertySunlitRuins.png) | [![Deep Focus](LibertyDeepFocus.png)](LibertyDeepFocus.png) | 
+| [![Sunlit Ruins](LibertySunlitRuins.png)](LibertySunlitRuins.png) | [![Deep Focus](LibertyDeepFocus.png)](LibertyDeepFocus.png) |
 
+## Source and earlier releases
 
-## Earlier release · GenesisHD5
+[GenesisHD62 source and package inputs](GenesisHD62-Source.zip) · [Release notes](https://github.com/emdavfpga-code/openFPGA-GenesisHD/releases/tag/v0.6.2) · [Report a problem](https://github.com/emdavfpga-code/openFPGA-GenesisHD/issues)
 
-The Studio below targets the separate 0.5.0 release. Use the builder above for the three 0.6.2 samples.
-
-**EmDav · v0.5.0 · Experimental**
-
-Build a graphics pack once, then change the artwork without recompiling the FPGA. Tap **Select** during play to switch between the original graphics and the HD view at 800 × 560.
-
-[Project page](https://emdavfpga-code.github.io/openFPGA-GenesisHD/) · [Open HD Studio](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Studio.html) · [Artist guide](Guide.md)
-
-## Install
-
-1. Extract [GenesisHD5-Core.zip](https://github.com/emdavfpga-code/openFPGA-GenesisHD/raw/refs/heads/main/GenesisHD5-Core.zip) at the root of a Pocket card with the Genesis platform installed.
-2. Open HD Studio in a desktop browser. Choose your own matching raw ROM and an artist's .ghp file. Click **Build Pocket file**.
-3. Put the resulting .ghd in `Assets/genesis/common`. Choose Genesis → EmDav.GenesisHD5 and open the file.
-
-The editor processes files locally. A .ghp contains graphics data and matching information. A .ghd contains the game and must stay private. This repository includes no games or commercial game artwork.
-
-## Create
-
-- Paint sprites with a 2× PNG guide and up to 16 colors per sprite bank.
-- Add rain, ripples, fireflies, pulses or custom transparent PNG loops to screen regions. Restrict a region to a video plane and a palette index.
-- Attach up to four particle triggers to visible sprite rows. Adjust placement, brightness and duration. Use the same core for every pack.
-
-## Scope
-
-This is a test release for standard linear Genesis ROMs up to 4 MiB. It does not promise compatibility with every cartridge, PAL, special chips, save states or sleep. The editor can open GHP1 packs. GHP2 effects require GenesisHD5. Identical sprite rows share artwork. Background regions are screen-relative and can appear in multiple stages. Physical Pocket testing is pending.
-
-[FPGA source, build notes and synthetic tests](GenesisHD5-Source.zip) · [Offline editor](Studio.html) · [Report a problem](https://github.com/emdavfpga-code/openFPGA-GenesisHD/issues)
+The earlier **GenesisHD5 v0.5.0** build targets 800 × 560. [Legacy core](GenesisHD5-Core.zip) · [Legacy source and tests](GenesisHD5-Source.zip)
 
 Based on the [OpenGateware Genesis port](https://github.com/opengateware/openFPGA-Genesis) and fpgagen. See [credits](CREDITS.txt) and the component notices in the source archive. This independent project is unaffiliated with Sega or Analogue.

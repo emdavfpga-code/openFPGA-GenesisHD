@@ -1,10 +1,14 @@
 # Genesis HD Studio • artist guide
 
+GenesisHD62 is a universal HD core for Analogue Pocket. Use [HD Studio](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Studio.html) to make a pack for any Sega Genesis game without recompiling the core. Each pack matches a specific ROM revision. The tool accepts standard linear ROMs up to 4 MiB. Compatibility varies.
+
+The [Comix Zone samples](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html) are an example with their own builder. For your own game, start here.
+
 ## Try an effect without drawing a sprite
 
 1. Select a raw .md, .bin or .gen file up to 4 MiB. Choose **Create a pack**. Skip the tile guide.
 2. Under **Animated backgrounds**, choose Ripples. Set plane B, leave the index at −1, and drag across the lower part of the preview. Click **Add layer**.
-3. Save the artist pack. Then build a Pocket file and copy it into Assets/genesis/common. Run EmDav.GenesisHD5. Tap Select to compare both views. If the water is on another plane, try Either plane.
+3. Save the artist pack. Then build a Pocket file and copy it into Assets/genesis/common. Run EmDav.GenesisHD62. Tap Select to compare both views. If the water is on another plane, try Either plane.
 4. To revise it, choose the same ROM, load the .ghp under **Use a pack** and click **Edit pack**. Remove or add effects and export again.
 
 ## PNG animation and filtering
