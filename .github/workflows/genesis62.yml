@@ -4,6 +4,11 @@ on:
     branches: [main]
     tags: [v0.6.2]
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish v0.6.2 from validated main
+        type: boolean
+        default: false
 permissions:
   contents: read
 env:
@@ -45,7 +50,7 @@ jobs:
           name: validated-pocket
           path: ${{ env.ARCHIVE }}
   publish:
-    if: github.ref == 'refs/tags/v0.6.2' && github.event_name == 'push'
+    if: github.ref == 'refs/tags/v0.6.2' && github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release)
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -57,4 +62,4 @@ jobs:
       - name: Attach only the validated core
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --verify-tag --title 'GenesisHD62 for Analogue Pocket 0.6.2' --notes '640 x 448 with Select toggle and background diagnostics. Build the three samples with your own USA ROM at https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html'
+        run: gh release create v0.6.2 "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'GenesisHD62 for Analogue Pocket 0.6.2' --notes '640 x 448 with Select toggle and background diagnostics. Build the three samples with your own USA ROM at https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html'
