@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; form-action 'none'; base-uri 'none'"><title>Comix Zone • GenesisHD62</title>
+<style>*{box-sizing:border-box}body{background:#101723;color:#f5f0df;font:17px/1.55 system-ui;margin:auto;padding:4vw;max-width:1380px}a,small{color:#87e1ca}h1{font-size:clamp(38px,6vw,82px);line-height:1;margin:22px 0}section{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0}figcaption{font-weight:700;margin-bottom:6px}img{width:100%;height:auto}article{background:#202c3b;padding:20px;border-radius:14px}label,input{display:block;margin:12px 0;max-width:100%}button,nav a{display:inline-block;font:bold 16px system-ui;padding:12px 16px;background:#ffcd65;color:#141822;border:0;border-radius:6px;cursor:pointer;text-decoration:none;margin:6px 4px 6px 0}button:disabled{opacity:.5}output{display:block;color:#ffcd65}code{overflow-wrap:anywhere}@media(max-width:620px){section{grid-template-columns:1fr}}</style>
+<header><a href="./">EMDAV FPGA</a> &nbsp; / &nbsp; GENESIS HD 62 &nbsp; • &nbsp; 640 × 448</header><h1>Comix Zone</h1>
+<p>Compare the original graphics with three HD packs. Tap Select during play to switch views. <a href="#build">Build a pack ↓</a></p>
+<small>Pocket captures from December 27, 2026. Gameplay timing varies. These captures predate the sewer and score fixes.</small><h2>Title screen</h2><section><figure><figcaption>Original</figcaption><a href="TitleOriginal.png"><img width="640" height="448" src="TitleOriginal.png" alt="Title in Original"></a></figure><figure><figcaption>Midnight Ink</figcaption><a href="TitleMidnightInk.png"><img width="640" height="448" src="TitleMidnightInk.png" alt="Title in Midnight Ink"></a></figure><figure><figcaption>Sunlit Ruins</figcaption><a href="TitleSunlitRuins.png"><img width="640" height="448" src="TitleSunlitRuins.png" alt="Title in Sunlit Ruins"></a></figure><figure><figcaption>Deep Focus</figcaption><a href="TitleDeepFocus.png"><img width="640" height="448" src="TitleDeepFocus.png" alt="Title in Deep Focus"></a></figure></section><h2>Panel 1 · The lab</h2><section><figure><figcaption>Original</figcaption><a href="LabOriginal.png"><img width="640" height="448" src="LabOriginal.png" alt="Lab in Original"></a></figure><figure><figcaption>Midnight Ink</figcaption><a href="LabMidnightInk.png"><img width="640" height="448" src="LabMidnightInk.png" alt="Lab in Midnight Ink"></a></figure><figure><figcaption>Sunlit Ruins</figcaption><a href="LabSunlitRuins.png"><img width="640" height="448" src="LabSunlitRuins.png" alt="Lab in Sunlit Ruins"></a></figure><figure><figcaption>Deep Focus</figcaption><a href="LabDeepFocus.png"><img width="640" height="448" src="LabDeepFocus.png" alt="Lab in Deep Focus"></a></figure></section><h2>Panel 2 · Statue of Liberty</h2><section><figure><figcaption>Original</figcaption><a href="LibertyOriginal.png"><img width="640" height="448" src="LibertyOriginal.png" alt="Liberty in Original"></a></figure><figure><figcaption>Midnight Ink</figcaption><a href="LibertyMidnightInk.png"><img width="640" height="448" src="LibertyMidnightInk.png" alt="Liberty in Midnight Ink"></a></figure><figure><figcaption>Sunlit Ruins</figcaption><a href="LibertySunlitRuins.png"><img width="640" height="448" src="LibertySunlitRuins.png" alt="Liberty in Sunlit Ruins"></a></figure><figure><figcaption>Deep Focus</figcaption><a href="LibertyDeepFocus.png"><img width="640" height="448" src="LibertyDeepFocus.png" alt="Liberty in Deep Focus"></a></figure></section>
+<article id="build"><h2>Build your Pocket file</h2><p>Download a sample, then select it below with your own extracted Comix Zone (USA) ROM. Both files stay in this browser. Use a current browser with Web Crypto and gzip support.</p><nav><a download href="MidnightInk.ghsample">Midnight Ink ↓</a><a download href="SunlitRuins.ghsample">Sunlit Ruins ↓</a><a download href="DeepFocus.ghsample">Deep Focus ↓</a></nav>
+<label>1. Original USA ROM · 2 MiB<input type="file" id="rom" accept=".bin,.gen,.md"></label><label>2. Downloaded art pack<input type="file" id="art" accept=".ghsample"></label>
+<button id="go">Build and save .cz3</button><output role="status"></output>
+<p>Copy the verified .cz3 to <code>Assets/genesis/common/ComixScore62/</code> and open it with EmDav.GenesisHD62. Keep the assembled file private. It contains your game.</p>
+<p>Original mode uses the same patched game. Some legacy water and pipe overlays are suppressed in both modes. The older GenesisHD5 Studio uses a different format.</p></article>
+<script>const samples={"b969b6b39d181e6f38bb9360de441b0ffdcaf2020b25738b8dcfbd720bc71f95":{"name":"DeepFocus","target":"3758677d4f28af11cb518939bf548269858309e3126cf239ae205859fc961788"},"1e044901f088a31c8c34b6130009c470fce193151b083e69799802a79e8c5ce9":{"name":"SunlitRuins","target":"fc48fc7b1cbdfa30974d64c3a4b5e5d7e5dbc0425deaf3116a02883928bf3fbb"},"2a9118bf5e2b83ece1b4d95ab038706cd350d311db997bd2a696e1f2d63aeef5":{"name":"MidnightInk","target":"5fdef55f76b9b25184c7335f1be5dbb6b6367d4f8c896f8d8955162ad21cb6e7"}};
+
+function assemble(b,art){
+const pack=new Uint8Array(33554432),view=new DataView(pack.buffer),src=new DataView(b.buffer,b.byteOffset,b.length),w=i=>src.getUint16(i),l=i=>src.getUint32(i)
+pack.set(b);pack.set(art,2097152)
+function decode(c,k){
+let a=c+2+k*6,t=c+w(c),g=t+l(t+b[a]*4),q=g+b[a+1]*2,r=g+w(a+2),s=g+w(a+4),out=[]
+function lit(){r+=2;return w(r-2)}
+function dict(){return w(g+b[s++]*2)}
+for(let z=0;z<2000;z++){
+let i=b[s++];if(i>=248)return out
+if(i>=124&&i<168){out.push(lit());i-=94}
+if(i>=168&&i<210){out.push(lit(),dict(),lit());i-=139}
+if(i<30)out.push(...Array(i+1).fill(0))
+else if(i<74)for(let u=0;u<i-29;u++)out.push(dict())
+else if(i<84)for(let u=0;u<i-73;u++)out.push(lit())
+else if(i<104)for(let u=0;u<i-83;u++)out.push(0,dict())
+else if(i<112)for(let u=0;u<i-103;u++)out.push(0,lit())
+else if(i<124){let v=dict();for(let u=0;u<(i<118?i-109:i-115);u++){if(i<118)out.push(0);out.push(v)}}
+else if(i<232)for(let u=0;u<i-207;u++){out.push(w(q));q+=2}
+else if(i<244)for(let u=0;u<i-229;u++){out.push(0,w(q));q+=2}
+else throw Error([i,k,out.length,s.toString(16)])
+}throw Error('loop')}
+let pages=Array.from({length:6},(_,j)=>{let a=l(0x1b051e+j*4),c=l(a+4),m=l(a)+4,p=l(a+16),tiles=[]
+for(let k=0;k<(w(c)-2)/6;k++){let v=decode(c,k);if(v.length!=512)v.length=512;tiles.push(...v)}
+return {a,c,m,p,tiles}})
+
+for(let j=0;j<6;j++){
+ const {m,p,tiles}=pages[j]
+ for(let i=0;i<798720;i++){
+ let x=i%832,y=i/832|0,t=w(m+2*((y>>3)*104+(x>>3))),u=x%8^(t&4096?7:0),v=y%8^(t&8192?7:0)
+ let k=tiles[(t&4095)*16+v*2+(u>>2)]>>(12-u%4*4)&15,idx=(t>>14&1)*16+k
+ let c=w(p+2*idx),light=((c>>1&7)+2*(c>>5&7)+(c>>9&7))>>1
+ let off=4194304+(j*798720+i)*4+2
+ view.setUint16(off,(view.getUint16(off)&0x801f)|(idx<<9)|(light<<5))
+ }
+}
+
+
+for(let k=0;k<2626;k++){
+ const words=decode(0x75d42,k)
+ for(let r=0;r<128;r++){
+ const a=0x240000+2626*6+334+k*540+r*4, id=view.getUint32(a), pixels=words[2*r]<<16|words[2*r+1]
+ if(!id){view.setUint32(a,pixels);continue}
+ let mask=0
+ for(let i=0;i<8;i++){
+ let n=pixels>>>(28-4*i)&15
+ if(n)mask|=1<<i
+ pack[0x1800002+id*256+(r%8)*32+i*4]|=n<<4
+ }
+ view.setUint32(a,(86<<23)|(id<<8)|mask)
+ }}
+for(const [a,z] of [[13049,13055],[35296,35326],[35328,35387],[35392,35407]]) for(let t=a;t<=z;t++){
+ let p=0x240000+2626*6+334+(t>>4)*540+(t&15)*32;pack.fill(0,p,p+32)
+}
+view.setUint32(0x1a4,0x3fffff);view.setUint32(0x1cd0b6,0x240000)
+function patch(at,s){pack.set(Uint8Array.from(s.match(/../g),v=>parseInt(v,16)),at)}
+patch(0x1d19a0,'4eb9003ff0004e714e71')
+patch(0x3ff000,'4ca800140014e64ae64c0c78a178bf22660e0c42004167060c4200596602747f4e75')
+patch(0x1e4538,'4eb9003ff080')
+patch(0x3ff080,'11f8bf23bf2370ff4ef8261a')
+let sum=0;for(let i=512;i<4194304;i+=2)sum+=view.getUint16(i);view.setUint16(398,sum&65535)
+return pack
+}
+async function sha(bytes){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')}
+async function build(rom,sample){
+ if(rom.length!==2097152||await sha(rom)!=='6b0b00905ee519bf5ad04d6ab598190a7c9c140fffbffb8ae0ed54eca2d1cdf0')throw Error('Select an unmodified, unzipped USA ROM (2 MiB).')
+ const item=samples[await sha(sample)]
+ if(!item)throw Error('Unknown or damaged sample. Download a fresh copy.')
+ const stream=new Blob([sample]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const art=new Uint8Array(await new Response(stream).arrayBuffer())
+ if(art.length!==31457280)throw Error('Unexpected art size.')
+ const output=assemble(rom,art)
+ if(await sha(output)!==item.target)throw Error('Output verification failed.')
+ return {output,name:item.name+'.cz3'}
+}
+const btn=document.querySelector('#go'),statusLine=document.querySelector('output')
+btn.onclick=async()=>{
+ btn.disabled=true
+ try{
+ const rom=document.querySelector('#rom').files[0],sample=document.querySelector('#art').files[0]
+ if(!rom||!sample)throw Error('Choose both files first.')
+ if(rom.size!==2097152||sample.size>16000000)throw Error('Check the ROM and sample sizes.')
+ statusLine.textContent='Checking files and assembling artwork…'
+ const {output,name}=await build(new Uint8Array(await rom.arrayBuffer()),new Uint8Array(await sample.arrayBuffer()))
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([output]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ statusLine.textContent=name+' verified. Check your downloads.'
+ }catch(e){statusLine.textContent=e.message}finally{btn.disabled=false}
+}
+</script></html>

@@ -1,5 +1,60 @@
 # Genesis HD for Analogue Pocket
 
+**EmDav · GenesisHD62 · 0.6.2 experimental · 640 × 448**
+
+[Compare and build the three Comix Zone samples](https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html) · [FPGA source and package inputs](GenesisHD62-Source.zip) · [Releases](https://github.com/emdavfpga-code/openFPGA-GenesisHD/releases)
+
+Install the 0.6.2 core by merging Cores and Platforms from its release ZIP into the SD root. For a development installation, those two folders are also under package in the source ZIP. Keep a backup of existing files. Use your own unmodified, extracted 2 MiB USA ROM with the browser builder. No game ROM is included. The builder verifies the input and output locally.
+
+| Sample | Art direction |
+|---|---|
+| [Midnight Ink](MidnightInk.ghsample) | Dark graphic novel |
+| [Sunlit Ruins](SunlitRuins.ghsample) | Sunlit watercolor |
+| [Deep Focus](DeepFocus.ghsample) | Cinematic depth of field |
+
+Place the resulting **.cz3** in **Assets/genesis/common/ComixScore62/** and open it with **EmDav.GenesisHD62**. Keep that file private because it contains the game. Tap **Select** to compare views. The sewer and score fixes apply to all three packs. Both modes suppress some old pipe and water overlays. The latest fixes have simulation coverage and still need hardware confirmation.
+
+## Pocket screenshots
+
+Captured December 27, 2026 before the sewer and score updates. The fight frames differ slightly in timing. Click any image for the full capture.
+
+### Title screen
+
+| Original | Midnight Ink |
+|---|---|
+| [![Original](TitleOriginal.png)](TitleOriginal.png) | [![Midnight Ink](TitleMidnightInk.png)](TitleMidnightInk.png) | 
+
+| Sunlit Ruins | Deep Focus |
+|---|---|
+| [![Sunlit Ruins](TitleSunlitRuins.png)](TitleSunlitRuins.png) | [![Deep Focus](TitleDeepFocus.png)](TitleDeepFocus.png) | 
+
+
+### Panel 1 · The lab
+
+| Original | Midnight Ink |
+|---|---|
+| [![Original](LabOriginal.png)](LabOriginal.png) | [![Midnight Ink](LabMidnightInk.png)](LabMidnightInk.png) | 
+
+| Sunlit Ruins | Deep Focus |
+|---|---|
+| [![Sunlit Ruins](LabSunlitRuins.png)](LabSunlitRuins.png) | [![Deep Focus](LabDeepFocus.png)](LabDeepFocus.png) | 
+
+
+### Panel 2 · Statue of Liberty
+
+| Original | Midnight Ink |
+|---|---|
+| [![Original](LibertyOriginal.png)](LibertyOriginal.png) | [![Midnight Ink](LibertyMidnightInk.png)](LibertyMidnightInk.png) | 
+
+| Sunlit Ruins | Deep Focus |
+|---|---|
+| [![Sunlit Ruins](LibertySunlitRuins.png)](LibertySunlitRuins.png) | [![Deep Focus](LibertyDeepFocus.png)](LibertyDeepFocus.png) | 
+
+
+## Earlier release · GenesisHD5
+
+The Studio below targets the separate 0.5.0 release. Use the builder above for the three 0.6.2 samples.
+
 **EmDav · v0.5.0 · Experimental**
 
 Build a graphics pack once, then change the artwork without recompiling the FPGA. Tap **Select** during play to switch between the original graphics and the HD view at 800 × 560.
