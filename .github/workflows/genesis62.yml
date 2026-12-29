@@ -1,0 +1,60 @@
+name: GenesisHD62 Pocket package
+on:
+  push:
+    branches: [main]
+    tags: [v0.6.2]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  ARCHIVE: EmDav.GenesisHD62_0.6.2_2026-12-28.zip
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check samples and collect the Quartus build
+        run: |
+          sha256sum -c SHA256SUMS62.txt
+          unzip -q GenesisHD62-Source.zip -d source
+          cd source/package
+          echo 'd202b58447f29ab5a1b97e833f764bf86238ccd1d1f8c1c5900c7dbcaa90f790  Cores/EmDav.GenesisHD62/bitstream.rbf_r' | sha256sum -c -
+          zip -qr ../../"$ARCHIVE" Cores Platforms
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate openFPGA package
+        run: npx --yes openfpga-validator@latest check "$ARCHIVE"
+      - uses: actions/checkout@v4
+        if: always()
+        with:
+          repository: mattpannella/openfpga-library-skill
+          path: checker
+          persist-credentials: false
+      - name: Compare with live inventory
+        if: always()
+        shell: bash
+        run: |
+          python3 checker/scripts/inventory_check.py "$ARCHIVE" | tee inventory.txt
+          cat inventory.txt >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^CHECK' inventory.txt; then echo 'Human review required before tagging.'; exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-pocket
+          path: ${{ env.ARCHIVE }}
+  publish:
+    if: github.ref == 'refs/tags/v0.6.2' && github.event_name == 'push'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-pocket
+      - name: Attach only the validated core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "$ARCHIVE" --repo "$GITHUB_REPOSITORY" --verify-tag --title 'GenesisHD62 for Analogue Pocket 0.6.2' --notes '640 x 448 with Select toggle and background diagnostics. Build the three samples with your own USA ROM at https://emdavfpga-code.github.io/openFPGA-GenesisHD/Samples62.html'
